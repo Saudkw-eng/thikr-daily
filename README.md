@@ -112,7 +112,8 @@ https://graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token&acc
 
 ## خطة الشهر
 [MONTH_PLAN.md](MONTH_PLAN.md) فيه جدول الشهر كامل: وش بينزل كل يوم في كل فترة. النشر يتبع `month_plan.json`، ولما تخلص الخطة يكمّل تلقائياً بالاختيار الذكي (ما يوقف).
-- **خطة جديدة للشهر الجاي:** `npm run plan -- --start 2026-12-13 --days 30` ثم ارفع التغييرات.
+- **إضافة الشهر الجاي:** `npm run plan -- --append --days 30` — يكمّل بعد آخر يوم في الخطة الحالية بدون ما يمسحها، ويفضّل المحتوى اللي ما انتشر أو انتشر أقل. ثم ارفع التغييرات.
+- **محتوى جديد قبل الخطة:** أضف آيات في `VERSES` ثم `npm run content` ← `node scripts/fetch_audio.js` (التلاوة) ← `node scripts/render.js --type آية --formats post,story,reel`.
 - **تغيير منشور يوم معيّن:** عدّل الـ `id` في `month_plan.json` لذاك اليوم والفترة (الأرقام موجودة في content.json).
 - الصباح والمساء يتناوبون: يوم أذكار الصباح/المساء، ويوم أذكار عامة (من `rotate` في schedule.json).
 

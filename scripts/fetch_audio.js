@@ -20,17 +20,21 @@ const idsArg = args.includes('--ids') ? args[args.indexOf('--ids') + 1].split(',
 const force = args.includes('--force');
 
 async function getBuffer(url) {
-  for (let attempt = 1; attempt <= 3; attempt++) {
-    const res = await fetch(url);
-    if (res.ok) return Buffer.from(await res.arrayBuffer());
-    if (attempt === 3) throw new Error(`HTTP ${res.status}: ${url}`);
-    await new Promise(r => setTimeout(r, 1500 * attempt));
+  // يعيد المحاولة عند انقطاع الاتصال أو خطأ الخادم
+  for (let attempt = 1; attempt <= 5; attempt++) {
+    try {
+      const res = await fetch(url);
+      if (res.ok) return Buffer.from(await res.arrayBuffer());
+      if (attempt === 5) throw new Error(`HTTP ${res.status}: ${url}`);
+    } catch (e) {
+      if (attempt === 5) throw new Error(`${e.message}: ${url}`);
+    }
+    await new Promise(r => setTimeout(r, 2000 * attempt));
   }
 }
 
 async function ayahUrl(key) {
-  const res = await fetch(`https://api.quran.com/api/v4/recitations/${RECITER}/by_ayah/${key}`);
-  const data = await res.json();
+  const data = JSON.parse((await getBuffer(`https://api.quran.com/api/v4/recitations/${RECITER}/by_ayah/${key}`)).toString());
   const file = data.audio_files?.[0]?.url;
   if (!file) throw new Error(`ما في تلاوة للآية ${key}`);
   return file.startsWith('http') ? file : `https://verses.quran.com/${file}`;
